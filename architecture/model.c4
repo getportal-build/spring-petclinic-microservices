@@ -55,6 +55,7 @@ model {
     api_gateway = service 'api-gateway' {  // docker-compose.yml:101
       technology 'Java · Spring Boot · REST'
       metadata {
+        never_calls 'MySQL' // from the project's docs (portal #468)
         code 'spring-petclinic-api-gateway/**'
         otel_service 'api-gateway'
         resource 'api-gateway'
@@ -90,6 +91,7 @@ model {
     MySQL = datastore 'MySQL' {  // spring-petclinic-customers-service/pom.xml:65
       technology 'MySQL'
       metadata {
+        only_writes_from 'customers-service, vets-service, visits-service' // from the project's docs (portal #468)
         resource 'MySQL'
       }
     }
