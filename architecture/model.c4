@@ -1,0 +1,142 @@
+// Starter spec, read from the code and traces by portal (no AI).
+// It says what exists. Add what the code can't: domains, your names,
+// rules, and what you plan to build.
+// Conventions: https://getportal.build/skills/portal-architecture/SKILL.md
+model {
+  system = domain 'spring-petclinic-microservices' {
+    config_server = service 'config-server' {  // docker-compose.yml
+      technology 'Java'
+      metadata {
+        code 'spring-petclinic-config-server/**'
+        otel_service 'config-server'
+        resource 'config-server'
+      }
+    }
+    discovery_server = service 'discovery-server' {  // docker-compose.yml
+      technology 'Java'
+      metadata {
+        code 'spring-petclinic-discovery-server/**'
+        otel_service 'discovery-server'
+        resource 'discovery-server'
+      }
+    }
+    customers_service = service 'customers-service' {  // docker-compose.yml
+      technology 'Java · Spring Boot · REST · HSQLDB (embedded)'
+      metadata {
+        code 'spring-petclinic-customers-service/**'
+        otel_service 'customers-service'
+        resource 'customers-service'
+      }
+    }
+    visits_service = service 'visits-service' {  // docker-compose.yml
+      technology 'Java · Spring Boot · REST · HSQLDB (embedded)'
+      metadata {
+        code 'spring-petclinic-visits-service/**'
+        otel_service 'visits-service'
+        resource 'visits-service'
+      }
+    }
+    vets_service = service 'vets-service' {  // docker-compose.yml
+      technology 'Java · Spring Boot · REST · HSQLDB (embedded)'
+      metadata {
+        code 'spring-petclinic-vets-service/**'
+        otel_service 'vets-service'
+        resource 'vets-service'
+      }
+    }
+    genai_service = service 'genai-service' {  // docker-compose.yml
+      technology 'Java · Spring Boot · REST · HSQLDB (embedded)'
+      metadata {
+        code 'spring-petclinic-genai-service/**'
+        otel_service 'genai-service'
+        resource 'genai-service'
+      }
+    }
+    api_gateway = service 'api-gateway' {  // docker-compose.yml
+      technology 'Java · REST'
+      metadata {
+        code 'spring-petclinic-api-gateway/**'
+        otel_service 'api-gateway'
+        resource 'api-gateway'
+      }
+    }
+    tracing_server = infra 'tracing-server' {  // docker-compose.yml
+      technology 'openzipkin/zipkin'
+      metadata {
+        resource 'tracing-server'
+      }
+    }
+    admin_server = service 'admin-server' {  // docker-compose.yml
+      technology 'Java'
+      metadata {
+        code 'spring-petclinic-admin-server/**'
+        otel_service 'admin-server'
+        resource 'admin-server'
+      }
+    }
+    grafana_server = infra 'grafana-server' {  // docker-compose.yml
+      technology 'grafana/grafana:5.2.4 (built on it)'
+      metadata {
+        resource 'grafana-server'
+      }
+    }
+    prometheus_server = infra 'prometheus-server' {  // docker-compose.yml
+      technology 'prom/prometheus:v2.4.2 (built on it)'
+      metadata {
+        resource 'prometheus-server'
+      }
+    }
+    OpenTelemetry = infra 'OpenTelemetry' {  // spring-petclinic-api-gateway/pom.xml
+      technology 'OpenTelemetry'
+      metadata {
+        resource 'OpenTelemetry'
+      }
+    }
+    MySQL = datastore 'MySQL' {  // spring-petclinic-customers-service/pom.xml
+      technology 'MySQL'
+      metadata {
+        resource 'MySQL'
+      }
+    }
+  }
+
+  customers_service -> MySQL  // reads or writes? say which: -[reads]-> or -[writes]->
+  genai_service -> MySQL  // reads or writes? say which: -[reads]-> or -[writes]->
+  vets_service -> MySQL  // reads or writes? say which: -[reads]-> or -[writes]->
+  visits_service -> MySQL  // reads or writes? say which: -[reads]-> or -[writes]->
+  admin_server -[request]-> config_server
+  api_gateway -[request]-> config_server
+  customers_service -[request]-> config_server
+  discovery_server -[request]-> config_server
+  genai_service -[request]-> config_server
+  vets_service -[request]-> config_server
+  visits_service -[request]-> config_server
+  admin_server -[request]-> discovery_server
+  api_gateway -[request]-> discovery_server
+  customers_service -[request]-> discovery_server
+  genai_service -[request]-> discovery_server
+  vets_service -[request]-> discovery_server
+  visits_service -[request]-> discovery_server
+  api_gateway -[request]-> customers_service
+  api_gateway -[request]-> visits_service
+  api_gateway -[request]-> vets_service
+  api_gateway -[request]-> genai_service
+  genai_service -[request]-> customers_service
+  genai_service -[request]-> vets_service
+}
+
+// Portal's vocabulary: the kinds it draws and the connection kinds it checks. If you remove one, portal
+// supplies it when it reads the spec, so the map still draws. Add your own kinds beside these if you like.
+specification {
+  element domain
+  element service
+  element event
+  element datastore
+  element infra
+  element component
+  relationship request
+  relationship publishes
+  relationship consumes
+  relationship reads
+  relationship writes
+}
